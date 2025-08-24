@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المرضى - مركز العلاج الطبيعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; scroll-behavior: smooth; }
+        #password-overlay, #edit-modal, #delete-modal { display: flex; }
+        #main-content, #edit-modal.hidden, #delete-modal.hidden { display: none; }
+        .tab-active { border-color: #3B82F6; color: #3B82F6; background-color: #EFF6FF; }
+        .modal-bg { background-color: rgba(0, 0, 0, 0.5); }
+        .modal-box { max-height: 90vh; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Password Protection Overlay -->
+    <div id="password-overlay" class="fixed inset-0 z-50 items-center justify-center modal-bg">
+        <div class="bg-white p-8 rounded-lg shadow-xl text-center w-11/12 max-w-sm">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">تسجيل الدخول</h2>
+            <p class="text-gray-600 mb-6">الرجاء إدخال كلمة المرور للوصول للنظام.</p>
+            <input type="password" id="password-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="كلمة المرور">
+            <p id="password-error" class="text-red-500 text-sm mt-2 hidden">كلمة المرور غير صحيحة.</p>
+            <button id="password-submit" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg mt-6 hover:bg-blue-700 transition duration-300">دخول</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <div class="container mx-auto p-4 sm:p-6 md:p-8">
+            <header class="bg-white shadow-md rounded-xl p-6 mb-8 flex flex-col sm:flex-row justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">نظام إدارة المرضى</h1>
+                    <p class="text-gray-500 mt-1">مركز العلاج الطبيعي - بني سويف</p>
+                </div>
+                <img src="https://placehold.co/100x100/3B82F6/FFFFFF?text=شعار&font=cairo" alt="شعار المركز" class="w-20 h-20 rounded-full mt-4 sm:mt-0">
+            </header>
+
+            <!-- Tabs Navigation -->
+            <div class="mb-6 flex border-b">
+                <button id="tab-register" class="py-3 px-6 font-semibold text-gray-600 border-b-2 tab-active">
+                    <i class="fas fa-user-plus mr-2"></i> تسجيل مريض جديد
+                </button>
+                <button id="tab-manage" class="py-3 px-6 font-semibold text-gray-500 border-b-2 border-transparent">
+                    <i class="fas fa-users-cog mr-2"></i> إدارة المرضى
+                </button>
+            </div>
+
+            <!-- Tab Content: Register Patient -->
+            <div id="content-register">
+                <form id="patient-form" class="bg-white shadow-md rounded-xl p-8">
+                    <!-- Personal Info -->
+                    <fieldset class="border-b-2 border-blue-500 pb-6 mb-6">
+                        <legend class="text-xl font-bold text-blue-600 px-2">1. البيانات الشخصية</legend>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
+                            <div class="lg:col-span-2">
+                                <label for="fullName" class="block text-gray-700 font-semibold mb-2">الاسم بالكامل</label>
+                                <input type="text" id="fullName" name="fullName" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="gender" class="block text-gray-700 font-semibold mb-2">النوع</label>
+                                <select id="gender" name="gender" class="w-full p-3 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option>ذكر</option>
+                                    <option>أنثى</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="birthDate" class="block text-gray-700 font-semibold mb-2">تاريخ الميلاد</label>
+                                <input type="date" id="birthDate" name="birthDate" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="age" class="block text-gray-700 font-semibold mb-2">العمر</label>
+                                <input type="number" id="age" name="age" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-gray-700 font-semibold mb-2">رقم الهاتف</label>
+                                <input type="tel" id="phone" name="phone" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            </div>
+                            <div class="lg:col-span-3">
+                                <label for="address" class="block text-gray-700 font-semibold mb-2">العنوان</p>
+                                <input type="text" id="address" name="address" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </fieldset>
+                    <!-- Session Details -->
+                    <fieldset class="border-b-2 border-red-500 pb-6 mb-6">
+                        <legend class="text-xl font-bold text-red-600 px-2">2. تفاصيل الجلسة</legend>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                            <div>
+                                <label for="sessionDate" class="block text-gray-700 font-semibold mb-2">تاريخ الجلسة</label>
+                                <input type="date" id="sessionDate" name="sessionDate" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" required>
+                            </div>
+                            <div>
+                                <label for="sessionType" class="block text-gray-700 font-semibold mb-2">نوع الجلسة</label>
+                                <input type="text" id="sessionType" name="sessionType" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="مثال: جلسة تقوية عضلات">
+                            </div>
+                            <div>
+                                <label for="fee" class="block text-gray-700 font-semibold mb-2">المبلغ (بالجنيه)</label>
+                                <input type="number" id="fee" name="fee" step="0.50" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="مثال: 150">
+                            </div>
+                        </div>
+                    </fieldset>
+                    <!-- Submission Button -->
+                    <div class="mt-8 text-center">
+                        <button type="submit" id="submit-button" class="bg-green-600 text-white font-bold py-3 px-10 rounded-lg hover:bg-green-700 transition duration-300 text-lg">
+                            <span id="submit-text">حفظ بيانات المريض</span>
+                            <span id="submit-spinner" class="hidden animate-spin"><i class="fas fa-spinner"></i></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tab Content: Manage Patients -->
+            <div id="content-manage" class="hidden">
+                <div class="bg-white shadow-md rounded-xl p-8">
+                    <!-- Loading State -->
+                    <div id="loading-state" class="text-center py-20">
+                        <i class="fas fa-spinner fa-spin text-4xl text-blue-500"></i>
+                        <p class="mt-4 text-gray-600">جاري تحميل بيانات المرضى...</p>
+                    </div>
+                    
+                    <!-- Empty State -->
+                     <div id="empty-state" class="text-center py-20 hidden">
+                        <i class="fas fa-folder-open text-4xl text-gray-400"></i>
+                        <p class="mt-4 text-gray-600">لا يوجد مرضى مسجلون حتى الآن.</p>
+                    </div>
+
+                    <!-- Data Display -->
+                    <div id="data-container" class="hidden">
+                        <!-- Statistics -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-center">
+                            <div class="bg-blue-100 p-4 rounded-lg">
+                                <p class="text-sm text-blue-800 font-semibold">إجمالي المرضى</p>
+                                <p id="stat-total" class="text-2xl font-bold text-blue-900">0</p>
+                            </div>
+                            <div class="bg-green-100 p-4 rounded-lg">
+                                <p class="text-sm text-green-800 font-semibold">إجمالي الإيرادات</p>
+                                <p id="stat-revenue" class="text-2xl font-bold text-green-900">0 جنيه</p>
+                            </div>
+                            <div class="bg-pink-100 p-4 rounded-lg">
+                                <p class="text-sm text-pink-800 font-semibold">المرضى (ذكر / أنثى)</p>
+                                <p id="stat-gender" class="text-2xl font-bold text-pink-900">0 / 0</p>
+                            </div>
+                        </div>
+
+                        <!-- Search Bar -->
+                        <div class="mb-4">
+                            <input type="text" id="search-input" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="ابحث بالاسم أو رقم الهاتف...">
+                        </div>
+
+                        <!-- Patients Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">الاسم</th>
+                                        <th scope="col" class="px-6 py-3">الهاتف</th>
+                                        <th scope="col" class="px-6 py-3">آخر جلسة</th>
+                                        <th scope="col" class="px-6 py-3">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patients-table-body">
+                                    <!-- Rows will be inserted here by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Patient Modal -->
+    <div id="edit-modal" class="hidden fixed inset-0 z-50 items-center justify-center modal-bg">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-11/12 max-w-2xl modal-box overflow-y-auto">
+            <h3 class="text-2xl font-bold mb-4">تعديل بيانات المريض</h3>
+            <form id="edit-form">
+                <!-- Edit form fields will be inserted here by JavaScript -->
+            </form>
+            <div class="mt-6 flex justify-end space-x-3 space-x-reverse">
+                <button id="cancel-edit" class="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-400">إلغاء</button>
+                <button id="save-edit" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700">
+                    <span id="save-edit-text">حفظ التعديلات</span>
+                    <span id="save-edit-spinner" class="hidden animate-spin"><i class="fas fa-spinner"></i></span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 items-center justify-center modal-bg">
+        <div class="bg-white p-8 rounded-lg shadow-xl text-center w-11/12 max-w-sm">
+            <h3 class="text-xl font-bold mb-4">تأكيد الحذف</h3>
+            <p class="text-gray-600 mb-6">هل أنت متأكد من رغبتك في حذف سجل هذا المريض؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <div class="flex justify-center space-x-4 space-x-reverse">
+                <button id="cancel-delete" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg hover:bg-gray-400">إلغاء</button>
+                <button id="confirm-delete" class="bg-red-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-red-700">
+                     <span id="confirm-delete-text">حذف</span>
+                    <span id="confirm-delete-spinner" class="hidden animate-spin"><i class="fas fa-spinner"></i></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Box -->
+    <div id="message-box" class="fixed top-5 right-5 p-4 rounded-lg shadow-lg text-white text-center z-[100] hidden transition-opacity duration-300"></div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const CORRECT_PASSWORD = "Ahmed_2025";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnP8bLKvI8sch7xSOuOAkDWfTCAXYzSASd52sS0HewpETfciXiHk52dthLw2yLK6F3EA/exec";
+        let allPatientsData = []; // To store all patient data locally
+        let patientToDelete = { rowId: null, element: null };
+        let patientToEdit = { rowId: null, data: null };
+
+        // --- DOM ELEMENTS ---
+        const passwordOverlay = document.getElementById('password-overlay');
+        const passwordInput = document.getElementById('password-input');
+        const passwordSubmit = document.getElementById('password-submit');
+        const passwordError = document.getElementById('password-error');
+        const mainContent = document.getElementById('main-content');
+        const messageBox = document.getElementById('message-box');
+
+        // Tabs
+        const tabRegister = document.getElementById('tab-register');
+        const tabManage = document.getElementById('tab-manage');
+        const contentRegister = document.getElementById('content-register');
+        const contentManage = document.getElementById('content-manage');
+
+        // Register Form
+        const registerForm = document.getElementById('patient-form');
+        const submitButton = document.getElementById('submit-button');
+        const submitText = document.getElementById('submit-text');
+        const submitSpinner = document.getElementById('submit-spinner');
+
+        // Manage Patients Elements
+        const loadingState = document.getElementById('loading-state');
+        const emptyState = document.getElementById('empty-state');
+        const dataContainer = document.getElementById('data-container');
+        const searchInput = document.getElementById('search-input');
+        const tableBody = document.getElementById('patients-table-body');
+
+        // Modals
+        const editModal = document.getElementById('edit-modal');
+        const deleteModal = document.getElementById('delete-modal');
+        const editForm = document.getElementById('edit-form');
+
+
+        // --- PASSWORD PROTECTION ---
+        function checkPassword() {
+            if (passwordInput.value === CORRECT_PASSWORD) {
+                passwordOverlay.style.display = 'none';
+                mainContent.style.display = 'block';
+            } else {
+                passwordError.classList.remove('hidden');
+            }
+        }
+        passwordSubmit.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keyup', (event) => { if (event.key === 'Enter') checkPassword(); });
+
+        // --- TABS LOGIC ---
+        function switchTab(activeTab) {
+            const isRegister = activeTab === 'register';
+            contentRegister.classList.toggle('hidden', !isRegister);
+            contentManage.classList.toggle('hidden', isRegister);
+            tabRegister.classList.toggle('tab-active', isRegister);
+            tabManage.classList.toggle('tab-active', !isRegister);
+            
+            if (!isRegister && allPatientsData.length === 0) {
+                fetchPatientsData();
+            }
+        }
+        tabRegister.addEventListener('click', () => switchTab('register'));
+        tabManage.addEventListener('click', () => switchTab('manage'));
+
+        // --- DATA FETCHING & RENDERING ---
+        function fetchPatientsData() {
+            loadingState.classList.remove('hidden');
+            dataContainer.classList.add('hidden');
+            emptyState.classList.add('hidden');
+
+            fetch(SCRIPT_URL)
+                .then(res => res.json())
+                .then(response => {
+                    if (response.result === 'success') {
+                        allPatientsData = response.data.reverse(); // Show newest first
+                        if (allPatientsData.length > 0) {
+                            renderTable(allPatientsData);
+                            calculateStats(allPatientsData);
+                            dataContainer.classList.remove('hidden');
+                        } else {
+                            emptyState.classList.remove('hidden');
+                        }
+                    } else {
+                        throw new Error(response.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching data!', error);
+                    showMessage('فشل في تحميل البيانات.', 'error');
+                    emptyState.classList.remove('hidden');
+                })
+                .finally(() => {
+                    loadingState.classList.add('hidden');
+                });
+        }
+
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            if (data.length === 0) {
+                 tableBody.innerHTML = `<tr><td colspan="4" class="text-center p-6 text-gray-500">لا توجد نتائج مطابقة للبحث.</td></tr>`;
+                 return;
+            }
+            data.forEach(patient => {
+                const tr = document.createElement('tr');
+                tr.className = 'bg-white border-b hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-gray-900">${patient.fullName || '-'}</td>
+                    <td class="px-6 py-4">${patient.phone || '-'}</td>
+                    <td class="px-6 py-4">${patient.sessionDate || '-'}</td>
+                    <td class="px-6 py-4">
+                        <button class="text-blue-600 hover:text-blue-800" onclick="openEditModal(${patient.rowId})"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="text-red-600 hover:text-red-800 mr-4" onclick="openDeleteModal(${patient.rowId}, this)"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+        
+        // --- STATISTICS ---
+        function calculateStats(data) {
+            document.getElementById('stat-total').textContent = data.length;
+            
+            const totalRevenue = data.reduce((sum, p) => sum + (parseFloat(p.fee) || 0), 0);
+            document.getElementById('stat-revenue').textContent = `${totalRevenue.toLocaleString()} جنيه`;
+
+            const maleCount = data.filter(p => p.gender === 'ذكر').length;
+            const femaleCount = data.length - maleCount;
+            document.getElementById('stat-gender').textContent = `${maleCount} / ${femaleCount}`;
+        }
+
+        // --- SEARCH ---
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredData = allPatientsData.filter(p => 
+                (p.fullName && p.fullName.toLowerCase().includes(searchTerm)) ||
+                (p.phone && p.phone.includes(searchTerm))
+            );
+            renderTable(filteredData);
+        });
+
+        // --- REGISTER NEW PATIENT ---
+        registerForm.addEventListener('submit', e => {
+            e.preventDefault();
+            submitSpinner.classList.remove('hidden');
+            submitText.classList.add('hidden');
+            submitButton.disabled = true;
+
+            const formData = new FormData(registerForm);
+            formData.append('timestamp', new Date().toLocaleString('ar-EG'));
+
+            fetch(SCRIPT_URL, { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.result === 'success') {
+                        showMessage('تم حفظ البيانات بنجاح!', 'success');
+                        registerForm.reset();
+                        allPatientsData = []; // Clear local cache to force a refetch
+                    } else {
+                        throw new Error('Submission failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error!', error.message);
+                    showMessage('حدث خطأ أثناء الحفظ.', 'error');
+                })
+                .finally(() => {
+                    submitSpinner.classList.add('hidden');
+                    submitText.classList.remove('hidden');
+                    submitButton.disabled = false;
+                });
+        });
+
+        // --- EDIT PATIENT ---
+        function openEditModal(rowId) {
+            patientToEdit = allPatientsData.find(p => p.rowId === rowId);
+            if (!patientToEdit) return;
+
+            // Define which fields to show in the edit form
+            const fieldsToShow = ['fullName', 'gender', 'birthDate', 'age', 'phone', 'address', 'sessionDate', 'sessionType', 'fee'];
+            const fieldLabels = {
+                fullName: 'الاسم بالكامل', gender: 'النوع', birthDate: 'تاريخ الميلاد', age: 'العمر', phone: 'رقم الهاتف', address: 'العنوان', sessionDate: 'تاريخ الجلسة', sessionType: 'نوع الجلسة', fee: 'المبلغ'
+            };
+            
+            editForm.innerHTML = ''; // Clear previous form
+            fieldsToShow.forEach(key => {
+                const value = patientToEdit[key] || '';
+                const label = fieldLabels[key] || key;
+                let inputHtml = `<input type="text" id="edit-${key}" name="${key}" value="${value}" class="w-full p-2 border rounded">`;
+                
+                if (key === 'gender') {
+                    inputHtml = `<select id="edit-gender" name="gender" class="w-full p-2 border rounded bg-white">
+                                    <option value="ذكر" ${value === 'ذكر' ? 'selected' : ''}>ذكر</option>
+                                    <option value="أنثى" ${value === 'أنثى' ? 'selected' : ''}>أنثى</option>
+                                 </select>`;
+                } else if (key.toLowerCase().includes('date')) {
+                    inputHtml = `<input type="date" id="edit-${key}" name="${key}" value="${value}" class="w-full p-2 border rounded">`;
+                } else if (key === 'age' || key === 'fee') {
+                     inputHtml = `<input type="number" id="edit-${key}" name="${key}" value="${value}" class="w-full p-2 border rounded">`;
+                }
+
+                editForm.innerHTML += `<div class="mb-4">
+                                        <label for="edit-${key}" class="block font-semibold mb-1">${label}</label>
+                                        ${inputHtml}
+                                     </div>`;
+            });
+            editModal.classList.remove('hidden');
+        }
+
+        document.getElementById('cancel-edit').addEventListener('click', () => editModal.classList.add('hidden'));
+        document.getElementById('save-edit').addEventListener('click', () => {
+            const btn = document.getElementById('save-edit');
+            btn.disabled = true;
+            document.getElementById('save-edit-text').classList.add('hidden');
+            document.getElementById('save-edit-spinner').classList.remove('hidden');
+            
+            const updatedData = { ...patientToEdit };
+            const inputs = editForm.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                updatedData[input.name] = input.value;
+            });
+            
+            const requestBody = {
+                action: 'update',
+                rowId: patientToEdit.rowId,
+                data: updatedData
+            };
+            
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(requestBody)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.result === 'success') {
+                    showMessage('تم تحديث البيانات بنجاح!', 'success');
+                    editModal.classList.add('hidden');
+                    fetchPatientsData(); // Refresh data
+                } else {
+                    throw new Error(result.message);
+                }
+            })
+            .catch(err => {
+                console.error("Update failed:", err);
+                showMessage('فشل تحديث البيانات.', 'error');
+            })
+            .finally(() => {
+                btn.disabled = false;
+                document.getElementById('save-edit-text').classList.remove('hidden');
+                document.getElementById('save-edit-spinner').classList.add('hidden');
+            });
+        });
+
+        // --- DELETE PATIENT ---
+        function openDeleteModal(rowId, buttonElement) {
+            patientToDelete.rowId = rowId;
+            patientToDelete.element = buttonElement.closest('tr');
+            deleteModal.classList.remove('hidden');
+        }
+
+        document.getElementById('cancel-delete').addEventListener('click', () => deleteModal.classList.add('hidden'));
+        document.getElementById('confirm-delete').addEventListener('click', () => {
+            const btn = document.getElementById('confirm-delete');
+            btn.disabled = true;
+            document.getElementById('confirm-delete-text').classList.add('hidden');
+            document.getElementById('confirm-delete-spinner').classList.remove('hidden');
+
+            const requestBody = {
+                action: 'delete',
+                rowId: patientToDelete.rowId
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                redirect: "follow",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(requestBody)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.result === 'success') {
+                    showMessage('تم حذف المريض بنجاح.', 'success');
+                    patientToDelete.element.remove();
+                    // Refetch data to update stats
+                    fetchPatientsData();
+                } else {
+                    throw new Error(result.message);
+                }
+            })
+            .catch(err => {
+                console.error("Delete failed:", err);
+                showMessage('فشل حذف المريض.', 'error');
+            })
+            .finally(() => {
+                deleteModal.classList.add('hidden');
+                btn.disabled = false;
+                document.getElementById('confirm-delete-text').classList.remove('hidden');
+                document.getElementById('confirm-delete-spinner').classList.add('hidden');
+            });
+        });
+
+        // --- UTILITY: SHOW MESSAGE ---
+        function showMessage(message, type) {
+            messageBox.textContent = message;
+            messageBox.className = 'fixed top-5 right-5 p-4 rounded-lg shadow-lg text-white text-center z-[100] transition-opacity duration-300';
+            messageBox.classList.add(type === 'success' ? 'bg-green-500' : 'bg-red-500');
+            messageBox.classList.remove('hidden');
+            setTimeout(() => { messageBox.classList.add('hidden'); }, 4000);
+        }
+
+    </script>
+</body>
+</html>
